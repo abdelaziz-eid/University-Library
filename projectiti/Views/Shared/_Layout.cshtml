@@ -1,0 +1,70 @@
+@{
+    var signedIn = Context.Session.GetInt32("UserId").HasValue;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var links = new[] {
+        ("Home", "Index", "لوحة التحكم", "grid"),
+        ("Admin", "AvailableBooks", "الكتب", "book"),
+        ("Admin", "Students", "الطلاب", "users"),
+        ("Admin", "CheckStudentPage", "إعارة كتاب", "plus"),
+        ("Admin", "BorrowedBooks", "الإعارات والإرجاع", "arrows")
+    };
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] ?? "المكتبة") | مكتبة المدرسة</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(signedIn ? "workspace" : "guest")">
+    <partial name="_Icons" />
+    <a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
+    @if (signedIn)
+    {
+        <aside class="sidebar" id="sidebar" aria-label="القائمة الرئيسية">
+            <a class="brand" href="@Url.Action("Index", "Home")">
+                <span class="brand-mark"><svg class="icon"><use href="#i-book" /></svg></span>
+                <span><strong>مكتبة المدرسة</strong><small>نظام إدارة المكتبة</small></span>
+            </a>
+            <div class="nav-caption">القائمة الرئيسية</div>
+            <nav class="side-nav">
+                @foreach (var link in links)
+                {
+                    var active = controller == link.Item1 && action == link.Item2;
+                    <a class="nav-link @(active ? "active" : "")" href="@Url.Action(link.Item2, link.Item1)" aria-current="@(active ? "page" : null)">
+                        <svg class="icon" aria-hidden="true"><use href="#i-@link.Item4" /></svg><span>@link.Item3</span>
+                    </a>
+                }
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="profile"><span class="avatar"><svg class="icon"><use href="#i-user" /></svg></span>
+                    <span><strong>@Context.Session.GetString("UserName")</strong><small>أمين المكتبة</small></span>
+                </div>
+                <form method="post" action="@Url.Action("Logout", "Admin")">
+                    @Html.AntiForgeryToken()
+                    <button class="logout" type="submit"><svg class="icon"><use href="#i-logout" /></svg> تسجيل الخروج</button>
+                </form>
+            </div>
+        </aside>
+        <button class="scrim" id="scrim" aria-label="إغلاق القائمة" hidden></button>
+        <div class="app-shell">
+            <header class="topbar">
+                <button class="menu-toggle" id="menu-toggle" aria-label="فتح القائمة" aria-controls="sidebar" aria-expanded="false"><svg class="icon"><use href="#i-menu" /></svg></button>
+                <div class="topbar-title"><span class="top-dot"></span> إدارة المكتبة</div>
+                <div class="topbar-user"><svg class="icon"><use href="#i-user" /></svg> حساب أمين المكتبة</div>
+            </header>
+            <main id="main-content" class="content">@RenderBody()</main>
+            <footer class="app-footer">مكتبة المدرسة <span>·</span> نظام إدارة المكتبة</footer>
+        </div>
+    }
+    else
+    {
+        <header class="guest-header"><a class="guest-brand" href="@Url.Action("Index", "Home")"><span class="brand-mark"><svg class="icon"><use href="#i-book" /></svg></span> مكتبة المدرسة</a></header>
+        <main id="main-content" class="guest-content">@RenderBody()</main>
+    }
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "الكتب";
+    var books = ViewBag.Books as List<Book> ?? new List<Book>();
+}
+<div class="page-head">
+    <div><div class="eyebrow">إدارة المكتبة</div><h1>الكتب</h1><p class="subtle">تصفح عناوين المكتبة وحدّث بيانات النسخ المتاحة.</p></div>
+    <a class="btn btn-primary" href="@Url.Action("AddBook")"><svg class="icon"><use href="#i-plus" /></svg> إضافة كتاب</a>
+</div>
+<section class="panel">
+    <div class="panel-head"><h2>قائمة الكتب</h2><span class="badge">@books.Count عنوان</span></div>
+    @if (books.Count == 0) { <div class="empty">لا توجد كتب بعد. أضف أول كتاب للمكتبة.</div> }
+    else {
+    <div class="table-wrap"><table>
+        <thead><tr><th>العنوان</th><th>المؤلف</th><th>النسخ المتاحة</th><th>الإجراءات</th></tr></thead>
+        <tbody>
+        @foreach (var book in books) {
+            <tr><td>@book.Title</td><td>@book.Author</td><td><span class="badge @(book.AvailableCopies <= 0 ? "late" : "")">@book.AvailableCopies</span></td>
+            <td><div class="actions">
+                <a class="btn btn-light btn-sm" href="@Url.Action("DetailsOneBook", new { id = book.Id })">التفاصيل</a>
+                <a class="btn btn-light btn-sm" href="@Url.Action("EditBook", new { id = book.Id })">تعديل</a>
+                <form method="post" action="@Url.Action("DeleteBook", new { id = book.Id })" onsubmit="return confirm('هل تريد حذف هذا الكتاب؟ قد تُحذف إعاراته المرتبطة.');">
+                    @Html.AntiForgeryToken()<button class="btn btn-danger btn-sm" type="submit">حذف</button>
+                </form>
+            </div></td></tr>
+        }
+        </tbody>
+    </table></div>
+    }
+</section>

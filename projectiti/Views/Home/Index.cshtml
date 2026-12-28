@@ -1,0 +1,61 @@
+@model LibraryDashboard
+@{
+    ViewData["Title"] = "لوحة التحكم";
+    var signedIn = Context.Session.GetInt32("UserId").HasValue;
+}
+@if (!signedIn)
+{
+    <section class="hero">
+        <div>
+            <div class="eyebrow">مكتبة المدرسة</div>
+            <h1>إدارة المكتبة من مكان واحد</h1>
+            <p>تابع الكتب والطلاب وعمليات الإعارة والإرجاع بسهولة.</p>
+            <a class="btn" href="@Url.Action("Login", "Admin")">تسجيل دخول أمين المكتبة</a>
+        </div>
+        <svg class="icon hero-art" aria-hidden="true"><use href="#i-book" /></svg>
+    </section>
+}
+else
+{
+    <section class="hero">
+        <div>
+            <div class="eyebrow">لوحة التحكم</div>
+            <h1>أهلًا، @Context.Session.GetString("UserName")</h1>
+            <p>نظرة سريعة على مكتبة المدرسة وآخر عمليات الإعارة.</p>
+            <a class="btn" href="@Url.Action("CheckStudentPage", "Admin")"><svg class="icon"><use href="#i-plus" /></svg> إعارة كتاب</a>
+        </div>
+        <svg class="icon hero-art" aria-hidden="true"><use href="#i-book" /></svg>
+    </section>
+    @if (Model == null)
+    {
+        <div class="notice">تعذر تحميل إحصاءات المكتبة. تحقق من اتصال قاعدة البيانات وحاول مجددًا.</div>
+    }
+    else
+    {
+        <section class="stats" aria-label="إحصاءات المكتبة">
+            <div class="panel stat"><span class="stat-icon"><svg class="icon"><use href="#i-book" /></svg></span><strong class="stat-value">@Model.BookCount</strong><span class="stat-label">عناوين الكتب</span></div>
+            <div class="panel stat"><span class="stat-icon"><svg class="icon"><use href="#i-users" /></svg></span><strong class="stat-value">@Model.StudentCount</strong><span class="stat-label">الطلاب المسجلون</span></div>
+            <div class="panel stat"><span class="stat-icon"><svg class="icon"><use href="#i-arrows" /></svg></span><strong class="stat-value">@Model.LoanCount</strong><span class="stat-label">الإعارات الحالية</span></div>
+            <div class="panel stat"><span class="stat-icon"><svg class="icon"><use href="#i-clock" /></svg></span><strong class="stat-value">@Model.OverdueCount</strong><span class="stat-label">الإعارات المتأخرة</span></div>
+        </section>
+        <section class="panel">
+            <div class="panel-head"><h2>آخر الإعارات</h2><a class="btn btn-light btn-sm" href="@Url.Action("BorrowedBooks", "Admin")">عرض الإعارات</a></div>
+            @if (Model.RecentLoans.Count == 0)
+            {
+                <div class="empty">لا توجد إعارات حالية.</div>
+            }
+            else
+            {
+                <div class="table-wrap"><table>
+                    <thead><tr><th>الكتاب</th><th>الطالب</th><th>تاريخ الإعارة</th><th>موعد الإرجاع</th></tr></thead>
+                    <tbody>
+                    @foreach (var loan in Model.RecentLoans)
+                    {
+                        <tr><td>@loan.BookTitle</td><td>@loan.StudentName</td><td dir="ltr">@loan.CreationDate.ToString("yyyy-MM-dd")</td><td dir="ltr">@(loan.ReturnDate?.ToString("yyyy-MM-dd") ?? "—")</td></tr>
+                    }
+                    </tbody>
+                </table></div>
+            }
+        </section>
+    }
+}

@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = "إعارة كتاب";
+    var books = ViewBag.AvailableBooks as List<Book>;
+    var student = ViewBag.Student as Student;
+}
+<div class="page-head"><div><div class="eyebrow">عمليات المكتبة</div><h1>إعارة كتاب</h1><p class="subtle">ابحث عن الطالب برقم تسجيله ثم اختر الكتب المتاحة.</p></div></div>
+@if (ViewBag.ErrorMessage != null) { <div class="notice" role="alert">لم يتم العثور على الطالب. تحقق من الرقم أو أضف طالبًا جديدًا.</div> }
+@if (student == null)
+{
+    <section class="panel form-panel">
+        <form method="post" action="@Url.Action("CheckStudent")">
+            @Html.AntiForgeryToken()
+            <div class="field"><label for="studentId">رقم الطالب</label><input id="studentId" name="StudentId" type="number" min="1" required /></div>
+            <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-search" /></svg> بحث عن الطالب</button>
+            <a class="btn btn-light" href="@Url.Action("AddStudent")">إضافة طالب</a>
+        </form>
+    </section>
+}
+else
+{
+    <section class="panel">
+        <div class="panel-head"><div><h2>@student.Name</h2><span class="subtle">رقم الطالب @student.CollegeId</span></div>
+            <div class="actions"><a class="btn btn-light btn-sm" href="@Url.Action("DetailsStudentBorrowed", new { id = student.Id })">إعارات الطالب</a>
+            <a class="btn btn-light btn-sm" href="@Url.Action("CheckStudentPage")">تغيير الطالب</a></div>
+        </div>
+        @if (books == null || books.Count == 0) { <div class="empty">لا توجد نسخ متاحة للإعارة حاليًا.</div> }
+        else
+        {
+            <form method="post" action="@Url.Action("TakeBooks")" class="form-panel">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="studentId" value="@student.Id" />
+                <h2>اختر الكتب</h2>
+                @foreach (var book in books)
+                {
+                    <label class="book-select"><input type="checkbox" name="selectedBooks" value="@book.Id" /> <span>@book.Title <small class="subtle">· متاح @book.AvailableCopies</small></span></label>
+                }
+                <div class="field" style="margin-top:20px"><label for="returndate">موعد الإرجاع</label><input id="returndate" name="returndate" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" required /></div>
+                <button class="btn btn-primary" type="submit">تأكيد الإعارة</button>
+            </form>
+        }
+    </section>
+}

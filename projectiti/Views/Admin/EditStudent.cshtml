@@ -1,0 +1,12 @@
+@model Student
+@{ ViewData["Title"] = "تعديل طالب"; }
+<div class="page-head"><div><div class="eyebrow">إدارة الطلاب</div><h1>تعديل طالب</h1><p class="subtle">أدخل البيانات المطلوبة ثم احفظ التغييرات.</p></div></div>
+<section class="panel form-panel">
+    <form method="post" action="@Url.Action("EditStudentInDB", new { id = Model.Id })">
+        @Html.AntiForgeryToken()
+        <div class="field"><label for="Name">اسم الطالب</label><input id="Name" name="Name" type="text" value="@Model.Name" required /></div>
+        <div class="field"><label for="Email">البريد الإلكتروني</label><input id="Email" name="Email" type="email" value="@Model.Email" dir="ltr" required /></div>
+        <div class="field"><label for="CollegeId">رقم الطالب</label><input id="CollegeId" name="CollegeId" type="number" min="0" value="@Model.CollegeId" required /></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">حفظ البيانات</button><a class="btn btn-light" href="@Url.Action("Students")">إلغاء</a></div>
+    </form>
+</section>

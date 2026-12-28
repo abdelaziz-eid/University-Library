@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "إعارات الطالب";
+    var masters = ViewBag.Masters as List<Master> ?? new List<Master>();
+    var student = ViewBag.Student as Student;
+}
+<div class="page-head"><div><div class="eyebrow">الطلاب</div><h1>إعارات الطالب</h1><p class="subtle">@student?.Name</p></div>
+<a class="btn btn-light" href="@Url.Action("Students")">العودة للطلاب</a></div>
+<section class="panel">
+    <div class="panel-head"><h2>سجلات الإعارة</h2></div>
+    @if (masters.Count == 0) { <div class="empty">لا توجد سجلات إعارة.</div> }
+    else {
+        <div class="table-wrap"><table>
+            <thead><tr><th>رقم العملية</th><th>أمين المكتبة</th><th>تاريخ الإعارة</th><th>التفاصيل</th></tr></thead>
+            <tbody>@foreach (var master in masters) {
+                <tr><td>@master.MasterId</td><td>@master.Admin.Name</td><td dir="ltr">@master.CreationDate.ToString("yyyy-MM-dd")</td>
+                <td><a class="btn btn-light btn-sm" href="@Url.Action("DetailsMaster", new { id = master.MasterId })">عرض الكتب</a></td></tr>
+            }</tbody>
+        </table></div>
+    }
+</section>

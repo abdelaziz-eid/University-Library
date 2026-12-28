@@ -1,0 +1,9 @@
+@model Book
+@{ ViewData["Title"] = "تفاصيل الكتاب"; }
+<div class="page-head"><div><div class="eyebrow">الكتب</div><h1>تفاصيل الكتاب</h1></div><a class="btn btn-light" href="@Url.Action("AvailableBooks")">العودة للكتب</a></div>
+<section class="panel form-panel">
+    <div class="stat-icon"><svg class="icon"><use href="#i-book" /></svg></div>
+    <h2>@Model.Title</h2><p class="subtle">المؤلف · @Model.Author</p>
+    <p style="margin:16px 0">@(string.IsNullOrWhiteSpace(Model.Description) ? "لا يوجد وصف." : Model.Description)</p>
+    <span class="badge">النسخ المتاحة · @Model.AvailableCopies</span>
+</section>

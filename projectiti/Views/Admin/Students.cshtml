@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "الطلاب";
+    var students = ViewBag.Students as List<Student> ?? new List<Student>();
+}
+<div class="page-head">
+    <div><div class="eyebrow">إدارة المكتبة</div><h1>الطلاب</h1><p class="subtle">بيانات الطلاب المسجلين للاستعارة.</p></div>
+    <a class="btn btn-primary" href="@Url.Action("AddStudent")"><svg class="icon"><use href="#i-plus" /></svg> إضافة طالب</a>
+</div>
+<section class="panel">
+    <div class="panel-head"><h2>قائمة الطلاب</h2><span class="badge">@students.Count طالب</span></div>
+    @if (students.Count == 0) { <div class="empty">لا يوجد طلاب مسجلون بعد.</div> }
+    else {
+    <div class="table-wrap"><table>
+        <thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>رقم الطالب</th><th>الإجراءات</th></tr></thead>
+        <tbody>
+        @foreach (var student in students) {
+            <tr><td>@student.Name</td><td dir="ltr">@student.Email</td><td>@student.CollegeId</td>
+            <td><div class="actions">
+                <a class="btn btn-light btn-sm" href="@Url.Action("DetailsStudentBorrowed", new { id = student.Id })">الإعارات</a>
+                <a class="btn btn-light btn-sm" href="@Url.Action("EditStudent", new { id = student.Id })">تعديل</a>
+                <form method="post" action="@Url.Action("DeleteStudent", new { id = student.Id })" onsubmit="return confirm('هل تريد حذف الطالب وإعاراته المرتبطة؟');">
+                    @Html.AntiForgeryToken()<button class="btn btn-danger btn-sm" type="submit">حذف</button>
+                </form>
+            </div></td></tr>
+        }
+        </tbody>
+    </table></div>
+    }
+</section>

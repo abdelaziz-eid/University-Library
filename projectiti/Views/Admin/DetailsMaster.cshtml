@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "تفاصيل الإعارة";
+    var details = ViewBag.Detaild as List<Detail> ?? new List<Detail>();
+}
+<div class="page-head"><div><div class="eyebrow">الإعارات</div><h1>تفاصيل الإعارة</h1></div>
+<button class="btn btn-light" type="button" onclick="history.back()">رجوع</button></div>
+<section class="panel">
+    @if (details.Count == 0) { <div class="empty">لا توجد كتب مرتبطة بهذه العملية.</div> }
+    else {
+        <div class="table-wrap"><table>
+            <thead><tr><th>الكتاب</th><th>تاريخ الإعارة</th><th>موعد الإرجاع</th></tr></thead>
+            <tbody>@foreach (var detail in details) {
+                <tr><td>@detail.Book.Title</td><td dir="ltr">@detail.CreationDate.ToString("yyyy-MM-dd")</td><td dir="ltr">@(detail.ReturnDate?.ToString("yyyy-MM-dd") ?? "—")</td></tr>
+            }</tbody>
+        </table></div>
+    }
+</section>

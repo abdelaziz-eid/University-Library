@@ -1,0 +1,13 @@
+@model Book
+@{ ViewData["Title"] = "تعديل كتاب"; }
+<div class="page-head"><div><div class="eyebrow">إدارة الكتب</div><h1>تعديل كتاب</h1><p class="subtle">أدخل البيانات المطلوبة ثم احفظ التغييرات.</p></div></div>
+<section class="panel form-panel">
+    <form method="post" action="@Url.Action("EditBookInDB", new { id = Model.Id })">
+        @Html.AntiForgeryToken()
+        <div class="field"><label for="Title">عنوان الكتاب</label><input id="Title" name="Title" type="text" value="@Model.Title" required /></div>
+        <div class="field"><label for="Author">المؤلف</label><input id="Author" name="Author" type="text" value="@Model.Author" required /></div>
+        <div class="field"><label for="AvailableCopies">عدد النسخ المتاحة</label><input id="AvailableCopies" name="AvailableCopies" type="number" min="0" value="@Model.AvailableCopies" required /></div>
+        <div class="field"><label for="Description">الوصف</label><textarea id="Description" name="Description">@Model.Description</textarea></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">حفظ البيانات</button><a class="btn btn-light" href="@Url.Action("AvailableBooks")">إلغاء</a></div>
+    </form>
+</section>
